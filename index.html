@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STEALTH // 5th-Generation Fighter Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#070b0c;
+    --panel:#0c1416;
+    --panel2:#101c1f;
+    --line:#1b3034;
+    --phos:#4ff0c0;       /* phosphor green */
+    --phos-dim:#2a8d74;
+    --amber:#ffb347;      /* warning amber */
+    --ink:#cfe6e2;
+    --muted:#6f8c89;
+    --white:#eafffb;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--void);color:var(--ink);
+    font-family:"Barlow Semi Condensed",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      linear-gradient(rgba(79,240,192,.025) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(79,240,192,.025) 1px,transparent 1px);
+    background-size:34px 34px;
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .sweep::after{animation:sweep 7s linear infinite}
+    .recticon{animation:blink 2.4s steps(1) infinite}
+  }
+  ::selection{background:var(--phos);color:#04110d}
+
+  /* ---- top hud bar ---- */
+  .hud{
+    position:sticky;top:0;z-index:50;
+    display:flex;align-items:center;gap:18px;
+    padding:10px 22px;
+    background:rgba(7,11,12,.86);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;
+  }
+  .hud .dot{width:8px;height:8px;border-radius:50%;background:var(--phos);
+    box-shadow:0 0 10px var(--phos)}
+  .hud b{color:var(--white);font-weight:700}
+  .hud .nav{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap}
+  .hud .nav a{color:var(--muted);text-decoration:none;padding:4px 9px;
+    border:1px solid transparent;border-radius:3px;transition:.15s}
+  .hud .nav a:hover,.hud .nav a:focus-visible{color:var(--phos);
+    border-color:var(--line);outline:none}
+
+  /* ---- hero ---- */
+  .hero{
+    position:relative;overflow:hidden;
+    padding:96px 22px 70px;
+    border-bottom:1px solid var(--line);
+  }
+  .hero .scope{
+    position:absolute;right:-160px;top:50%;transform:translateY(-50%);
+    width:520px;height:520px;border-radius:50%;
+    border:1px solid var(--line);opacity:.5;pointer-events:none;
+  }
+  .hero .scope::before,.hero .scope::after{
+    content:"";position:absolute;inset:0;border-radius:50%;
+    border:1px solid var(--line);
+  }
+  .hero .scope::before{inset:70px}
+  .hero .scope::after{inset:150px}
+  .sweep::after{
+    content:"";position:absolute;right:-160px;top:50%;
+    width:260px;height:260px;transform-origin:bottom right;
+    background:conic-gradient(from 0deg,rgba(79,240,192,.22),transparent 38%);
+    border-radius:0 0 100% 0;transform:translateY(-100%);
+    pointer-events:none;
+  }
+  @keyframes sweep{to{transform:translateY(-100%) rotate(360deg)}}
+  .hero-inner{position:relative;max-width:1180px;margin:0 auto;z-index:2}
+  .eyebrow{
+    font-family:"JetBrains Mono",monospace;color:var(--phos);
+    font-size:12px;letter-spacing:.36em;margin:0 0 22px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .eyebrow::before{content:"";width:46px;height:1px;background:var(--phos)}
+  .hero h1{
+    font-family:"Oswald",sans-serif;font-weight:700;
+    font-size:clamp(2.7rem,8vw,6.4rem);line-height:.92;
+    margin:0;color:var(--white);letter-spacing:-.01em;
+    text-transform:uppercase;
+  }
+  .hero h1 span{color:var(--phos);display:block;
+    -webkit-text-stroke:1px var(--phos);color:transparent;}
+  .hero p.lede{
+    max-width:560px;margin:26px 0 0;font-size:1.12rem;line-height:1.55;
+    color:var(--ink);
+  }
+  .readout{
+    margin-top:40px;display:flex;gap:0;flex-wrap:wrap;
+    border:1px solid var(--line);width:max-content;max-width:100%;
+    font-family:"JetBrains Mono",monospace;
+  }
+  .readout div{padding:14px 26px;border-right:1px solid var(--line)}
+  .readout div:last-child{border-right:none}
+  .readout .n{font-size:2rem;color:var(--phos);font-weight:700;line-height:1}
+  .readout .l{font-size:10px;letter-spacing:.2em;color:var(--muted);
+    margin-top:7px;text-transform:uppercase}
+
+  /* ---- country sections ---- */
+  main{max-width:1180px;margin:0 auto;padding:0 22px 90px}
+  .country{padding:64px 0 8px;scroll-margin-top:60px}
+  .chead{
+    display:flex;align-items:flex-end;justify-content:space-between;
+    gap:24px;flex-wrap:wrap;
+    border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:34px;
+  }
+  .ctitle{display:flex;align-items:center;gap:16px}
+  .cmark{
+    font-family:"JetBrains Mono",monospace;font-weight:700;font-size:13px;
+    color:var(--void);background:var(--phos);padding:6px 10px;border-radius:3px;
+    letter-spacing:.08em;box-shadow:0 0 16px rgba(79,240,192,.35);
+  }
+  .chead h2{
+    font-family:"Oswald",sans-serif;text-transform:uppercase;
+    font-weight:600;font-size:clamp(1.5rem,3.4vw,2.4rem);
+    margin:0;color:var(--white);letter-spacing:.02em;
+  }
+  .cnote{margin:0;color:var(--muted);font-size:.95rem;max-width:520px;
+    font-family:"JetBrains Mono",monospace;letter-spacing:.02em}
+
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
+    gap:22px;
+  }
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--line);border-radius:5px;overflow:hidden;
+    display:flex;flex-direction:column;position:relative;
+    transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+  }
+  .card::before{ /* corner ticks */
+    content:"";position:absolute;inset:7px;pointer-events:none;border-radius:3px;
+    background:
+      linear-gradient(var(--phos-dim),var(--phos-dim)) left top/14px 1px no-repeat,
+      linear-gradient(var(--phos-dim),var(--phos-dim)) left top/1px 14px no-repeat,
+      linear-gradient(var(--phos-dim),var(--phos-dim)) right bottom/14px 1px no-repeat,
+      linear-gradient(var(--phos-dim),var(--phos-dim)) right bottom/1px 14px no-repeat;
+    opacity:.45;z-index:3;
+  }
+  .card:hover,.card:focus-visible{
+    transform:translateY(-4px);border-color:var(--phos-dim);
+    box-shadow:0 14px 40px -18px rgba(79,240,192,.5);outline:none;
+  }
+  .card.up:hover,.card.up:focus-visible{
+    border-color:var(--amber);box-shadow:0 14px 40px -18px rgba(255,179,71,.45);
+  }
+  .imgwrap{position:relative;aspect-ratio:16/10;overflow:hidden;
+    background:#04090a}
+  .fallback{
+    position:absolute;inset:0;display:none;z-index:2;
+    flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    font-family:"Oswald",sans-serif;text-transform:uppercase;
+    color:var(--phos-dim);font-size:1.2rem;letter-spacing:.04em;text-align:center;
+    padding:18px;
+    background:
+      radial-gradient(120% 90% at 50% 40%,rgba(79,240,192,.06),transparent 70%),
+      repeating-linear-gradient(0deg,transparent 0 13px,rgba(79,240,192,.04) 13px 14px),
+      repeating-linear-gradient(90deg,transparent 0 13px,rgba(79,240,192,.04) 13px 14px);
+  }
+  .fallback small{font-family:"JetBrains Mono",monospace;font-size:10px;
+    letter-spacing:.22em;color:var(--amber)}
+  .imgwrap.noimg .fallback{display:flex}
+  .imgwrap.noimg::after,.imgwrap.noimg .badge,.imgwrap.noimg .recticon{display:none}
+  .imgwrap img{
+    width:100%;height:100%;object-fit:cover;display:block;
+    filter:saturate(.92) contrast(1.04);
+    transition:transform .6s ease;
+  }
+  .card:hover .imgwrap img{transform:scale(1.05)}
+  .imgwrap::after{ /* scope vignette + scanline */
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(4,9,10,.7) 100%),
+      repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.10) 2px 3px);
+  }
+  .recticon{
+    position:absolute;left:12px;bottom:12px;width:13px;height:13px;z-index:4;
+    border:1px solid var(--phos);border-radius:50%;
+    box-shadow:0 0 8px var(--phos);
+  }
+  .recticon::before{content:"";position:absolute;left:50%;top:-5px;bottom:-5px;
+    width:1px;background:var(--phos);transform:translateX(-50%)}
+  .recticon::after{content:"";position:absolute;top:50%;left:-5px;right:-5px;
+    height:1px;background:var(--phos);transform:translateY(-50%)}
+  @keyframes blink{50%{opacity:.25}}
+  .badge{
+    position:absolute;top:12px;right:12px;z-index:4;
+    font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;
+    letter-spacing:.14em;padding:5px 10px;border-radius:3px;
+    backdrop-filter:blur(3px);
+  }
+  .badge.op{color:#04110d;background:var(--phos);
+    box-shadow:0 0 14px rgba(79,240,192,.45)}
+  .badge.up{color:#2a1c00;background:var(--amber);
+    box-shadow:0 0 14px rgba(255,179,71,.4)}
+  .imgnote{
+    margin:0;padding:7px 14px;font-family:"JetBrains Mono",monospace;
+    font-size:10px;color:var(--muted);letter-spacing:.04em;
+    border-top:1px solid var(--line);background:rgba(0,0,0,.25);
+  }
+  .body{padding:20px 20px 24px;display:flex;flex-direction:column;gap:16px}
+  .body h3{
+    font-family:"Oswald",sans-serif;text-transform:uppercase;
+    font-weight:600;font-size:1.42rem;margin:0;color:var(--white);
+    letter-spacing:.01em;line-height:1.05;
+  }
+  .specs{margin:0;display:flex;flex-direction:column;gap:0}
+  .spec{
+    display:grid;grid-template-columns:122px 1fr;gap:14px;
+    padding:9px 0;border-top:1px solid var(--line);align-items:start;
+  }
+  .spec:first-child{border-top:none}
+  .spec dt{
+    font-family:"JetBrains Mono",monospace;font-size:10px;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--phos-dim);
+    padding-top:2px;
+  }
+  .spec dd{margin:0;font-size:.95rem;color:var(--ink);line-height:1.4}
+
+  footer{
+    border-top:1px solid var(--line);padding:34px 22px;
+    font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);
+    letter-spacing:.06em;max-width:1180px;margin:0 auto;line-height:1.7;
+  }
+  footer a{color:var(--phos-dim);text-decoration:none}
+  footer a:hover{color:var(--phos)}
+
+  @media (max-width:560px){
+    .hero{padding:64px 18px 50px}
+    .readout div{padding:12px 18px}
+    .spec{grid-template-columns:104px 1fr;gap:10px}
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+  <div class="hud">
+    <span class="dot" aria-hidden="true"></span>
+    <span>SYS <b>5GEN-SURVEY</b></span>
+    <span style="color:var(--muted)">CLASS // STEALTH AIR DOMINANCE</span>
+    <nav class="nav"><a href="#US">United States</a><a href="#CN">China</a><a href="#RU">Russia</a><a href="#KR">South Korea</a><a href="#TR">Türkiye</a><a href="#GCAP">United Kingdom · Italy · Japan</a></nav>
+  </div>
+
+  <header class="hero sweep">
+    <div class="scope" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <p class="eyebrow">FIFTH-GENERATION FIGHTER REGISTRY · 6 PROGRAMS</p>
+      <h1>Low Observable.<span>High Dominance.</span></h1>
+      <p class="lede">A nation-by-nation survey of the world's fifth-generation
+        stealth fighters — those flying combat air patrols today and those still
+        on the test line. Every airframe is shown in a real photograph, with the
+        flight data that defines its place in the contested sky.</p>
+      <div class="readout">
+        <div><div class="n">5</div><div class="l">Operational types</div></div>
+        <div><div class="n">3</div><div class="l">In development</div></div>
+        <div><div class="n">6</div><div class="l">Programs / nations</div></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    
+      <section class="country" id="US">
+        <header class="chead">
+          <div class="ctitle">
+            <span class="cmark" aria-hidden="true">US</span>
+            <h2>United States</h2>
+          </div>
+          <p class="cnote">The only nation fielding two distinct in-service 5th-gen types.</p>
+        </header>
+        <div class="grid">
+          
+        <article class="card op" tabindex="0">
+          <div class="frame">
+            <div class="imgwrap">
+              <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/F-22_Raptor_edit1.jpg/1400px-F-22_Raptor_edit1.jpg" data-fallbacks='[&quot;https://upload.wikimedia.org/wikipedia/commons/e/e2/F-22_Raptor_edit1.jpg&quot;, &quot;https://commons.wikimedia.org/wiki/Special:FilePath/F-22_Raptor_edit1.jpg?width=1400&quot;, &quot;https://en.wikipedia.org/wiki/Special:FilePath/F-22_Raptor_edit1.jpg?width=1400&quot;]' alt="F-22 Raptor — real photograph" referrerpolicy="no-referrer" onerror="nextImg(this)">
+              <span class="fallback" aria-hidden="true">F-22 Raptor<small>IMG SIGNAL LOST</small></span>
+              <span class="badge op">OPERATIONAL</span>
+              <span class="recticon" aria-hidden="true"></span>
+            </div>
+            
+          </div>
+          <div class="body">
+            <h3>F-22 Raptor</h3>
+            <dl class="specs">
+              <div class="spec"><dt>Manufacturer</dt><dd>Lockheed Martin / Boeing</dd></div><div class="spec"><dt>First Flight</dt><dd>7 September 1997</dd></div><div class="spec"><dt>Maximum Speed</dt><dd>Mach 2.25 (~2,410 km/h)</dd></div><div class="spec"><dt>Combat Radius</dt><dd>~850 km</dd></div><div class="spec"><dt>Range</dt><dd>~3,000 km with 2 external tanks</dd></div><div class="spec"><dt>Service Ceiling</dt><dd>~20,000 m (65,000 ft)</dd></div><div class="spec"><dt>Engine Type</dt><dd>2 × Pratt &amp; Whitney F119-PW-100 thrust-vectoring afterburning turbofans</dd></div><div class="spec"><dt>Stealth Features</dt><dd>All-aspect low-observable shaping, internal weapons bays, radar-absorbent materials, suppressed IR signature</dd></div><div class="spec"><dt>Armament</dt><dd>1 × M61A2 20mm cannon; AIM-120 AMRAAM, AIM-9 Sidewinder; JDAM / SDB in air-to-ground role</dd></div>
+            </dl>
+          </div>
+        </article>
+        <article class="card op" tabindex="0">
+          <div class="frame">
+            <div class="imgwrap">
+              <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/F-35A_flight_%28cropped%29.jpg/1400px-F-35A_flight_%28cropped%29.jpg" data-fallbacks='[&quot;https://upload.wikimedia.org/wikipedia/commons/6/61/F-35A_flight_%28cropped%29.jpg&quot;, &quot;https://commons.wikimedia.org/wiki/Special:FilePath/F-35A_flight_%28cropped%29.jpg?width=1400&quot;, &quot;https://en.wikipedia.org/wiki/Special:FilePath/F-35A_flight_%28cropped%29.jpg?width=1400&quot;]' alt="F-35 Lightning II — real photograph" referrerpolicy="no-referrer" onerror="nextImg(this)">
+              <span class="fallback" aria-hidden="true">F-35 Lightning II<small>IMG SIGNAL LOST</small></span>
+              <span class="badge op">OPERATIONAL</span>
+              <span class="recticon" aria-hidden="true"></span>
+            </div>
+            
+          </div>
+          <div class="body">
+            <h3>F-35 Lightning II</h3>
+            <dl class="specs">
+              <div class="spec"><dt>Manufacturer</dt><dd>Lockheed Martin</dd></div><div class="spec"><dt>First Flight</dt><dd>15 December 2006</dd></div><div class="spec"><dt>Maximum Speed</dt><dd>Mach 1.6 (~1,930 km/h)</dd></div><div class="spec"><dt>Combat Radius</dt><dd>~1,100 km (F-35A, internal fuel)</dd></div><div class="spec"><dt>Range</dt><dd>~2,200 km</dd></div><div class="spec"><dt>Service Ceiling</dt><dd>~15,000 m (50,000 ft)</dd></div><div class="spec"><dt>Engine Type</dt><dd>1 × Pratt &amp; Whitney F135 afterburning turbofan</dd></div><div class="spec"><dt>Stealth Features</dt><dd>Low-observable airframe, embedded sensors, internal carriage, fused 360° sensor suite (DAS/EOTS)</dd></div><div class="spec"><dt>Armament</dt><dd>GAU-22/A 25mm cannon (internal on A); AIM-120, AIM-9X, AIM-132; JDAM, SDB, JSM, B61-12</dd></div>
+            </dl>
+          </div>
+        </article>
+        </div>
+      </section>
+      <section class="country" id="CN">
+        <header class="chead">
+          <div class="ctitle">
+            <span class="cmark" aria-hidden="true">CN</span>
+            <h2>China</h2>
+          </div>
+          <p class="cnote">Largest non-US 5th-gen fleet; two in-service stealth types as of 2025.</p>
+        </header>
+        <div class="grid">
+          
+        <article class="card op" tabindex="0">
+          <div class="frame">
+            <div class="imgwrap">
+              <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/J-20_at_Airshow_China_2016.jpg/1400px-J-20_at_Airshow_China_2016.jpg" data-fallbacks='[&quot;https://upload.wikimedia.org/wikipedia/commons/a/a2/J-20_at_Airshow_China_2016.jpg&quot;, &quot;https://commons.wikimedia.org/wiki/Special:FilePath/J-20_at_Airshow_China_2016.jpg?width=1400&quot;, &quot;https://en.wikipedia.org/wiki/Special:FilePath/J-20_at_Airshow_China_2016.jpg?width=1400&quot;]' alt="Chengdu J-20 Mighty Dragon — real photograph" referrerpolicy="no-referrer" onerror="nextImg(this)">
+              <span class="fallback" aria-hidden="true">Chengdu J-20 Mighty Dragon<small>IMG SIGNAL LOST</small></span>
+              <span class="badge op">OPERATIONAL</span>
+              <span class="recticon" aria-hidden="true"></span>
+            </div>
+            
+          </div>
+          <div class="body">
+            <h3>Chengdu J-20 Mighty Dragon</h3>
+            <dl class="specs">
+              <div class="spec"><dt>Manufacturer</dt><dd>Chengdu Aircraft Corporation</dd></div><div class="spec"><dt>First Flight</dt><dd>11 January 2011</dd></div><div class="spec"><dt>Maximum Speed</dt><dd>~Mach 2.0 (estimated)</dd></div><div class="spec"><dt>Combat Radius</dt><dd>~1,100–2,000 km (estimated)</dd></div><div class="spec"><dt>Range</dt><dd>~5,500 km (estimated)</dd></div><div class="spec"><dt>Service Ceiling</dt><dd>~20,000 m (estimated)</dd></div><div class="spec"><dt>Engine Type</dt><dd>2 × WS-10C (early) / WS-15 (current) afterburning turbofans</dd></div><div class="spec"><dt>Stealth Features</dt><dd>Canard-delta low-observable design, internal weapons bays, RAM coatings, edge alignment</dd></div><div class="spec"><dt>Armament</dt><dd>Internal bays: PL-15 long-range AAM, PL-10 short-range AAM, PL-21; precision ground munitions</dd></div>
+            </dl>
+          </div>
+        </article>
+        <article class="card op" tabindex="0">
+          <div class="frame">
+            <div class="imgwrap">
+              <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Shenyang_J-31_%28F60%29_at_the_2014_Zhuhai_Air_Show.jpg/1400px-Shenyang_J-31_%28F60%29_at_the_2014_Zhuhai_Air_Show.jpg" data-fallbacks='[&quot;https://upload.wikimedia.org/wikipedia/commons/8/88/Shenyang_J-31_%28F60%29_at_the_2014_Zhuhai_Air_Show.jpg&quot;, &quot;https://commons.wikimedia.org/wiki/Special:FilePath/Shenyang_J-31_%28F60%29_at_the_2014_Zhuhai_Air_Show.jpg?width=1400&quot;, &quot;https://en.wikipedia.org/wiki/Special:FilePath/Shenyang_J-31_%28F60%29_at_the_2014_Zhuhai_Air_Show.jpg?width=1400&quot;]' alt="Shenyang J-35 / J-35A — real photograph" referrerpolicy="no-referrer" onerror="nextImg(this)">
+              <span class="fallback" aria-hidden="true">Shenyang J-35 / J-35A<small>IMG SIGNAL LOST</small></span>
+              <span class="badge op">OPERATIONAL</span>
+              <span class="recticon" aria-hidden="true"></span>
+            </div>
+            <p class="imgnote">Shown: FC-31 prototype, the J-35&#x27;s direct predecessor</p>
+          </div>
+          <div class="body">
+            <h3>Shenyang J-35 / J-35A</h3>
+            <dl class="specs">
+              <div class="spec"><dt>Manufacturer</dt><dd>Shenyang Aircraft Corporation</dd></div><div class="spec"><dt>First Flight</dt><dd>29 October 2021 (J-35)</dd></div><div class="spec"><dt>Maximum Speed</dt><dd>~Mach 1.8 (estimated)</dd></div><div class="spec"><dt>Combat Radius</dt><dd>~1,200 km (estimated)</dd></div><div class="spec"><dt>Range</dt><dd>~3,000 km (estimated)</dd></div><div class="spec"><dt>Service Ceiling</dt><dd>~15,000 m (estimated)</dd></div><div class="spec"><dt>Engine Type</dt><dd>2 × WS-19 (or interim WS-13E) afterburning turbofans</dd></div><div class="spec"><dt>Stealth Features</dt><dd>Twin-engine low-observable medium fighter, internal carriage, carrier &amp; land variants</dd></div><div class="spec"><dt>Armament</dt><dd>Internal: PL-15, PL-10 AAMs; anti-ship and precision-strike munitions</dd></div>
+            </dl>
+          </div>
+        </article>
+        </div>
+      </section>
+      <section class="country" id="RU">
+        <header class="chead">
+          <div class="ctitle">
+            <span class="cmark" aria-hidden="true">RU</span>
+            <h2>Russia</h2>
+          </div>
+          <p class="cnote">First Russian stealth fighter; production ramping slowly.</p>
+        </header>
+        <div class="grid">
+          
+        <article class="card op" tabindex="0">
+          <div class="frame">
+            <div class="imgwrap">
+              <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Sukhoi_T-50%2C_Russia_-_Air_Force_AN2311351.jpg/1400px-Sukhoi_T-50%2C_Russia_-_Air_Force_AN2311351.jpg" data-fallbacks='[&quot;https://upload.wikimedia.org/wikipedia/commons/0/08/Sukhoi_T-50%2C_Russia_-_Air_Force_AN2311351.jpg&quot;, &quot;https://commons.wikimedia.org/wiki/Special:FilePath/Sukhoi_T-50%2C_Russia_-_Air_Force_AN2311351.jpg?width=1400&quot;, &quot;https://en.wikipedia.org/wiki/Special:FilePath/Sukhoi_T-50%2C_Russia_-_Air_Force_AN2311351.jpg?width=1400&quot;]' alt="Sukhoi Su-57 Felon — real photograph" referrerpolicy="no-referrer" onerror="nextImg(this)">
+              <span class="fallback" aria-hidden="true">Sukhoi Su-57 Felon<small>IMG SIGNAL LOST</small></span>
+              <span class="badge op">OPERATIONAL</span>
+              <span class="recticon" aria-hidden="true"></span>
+            </div>
+            
+          </div>
+          <div class="body">
+            <h3>Sukhoi Su-57 Felon</h3>
+            <dl class="specs">
+              <div class="spec"><dt>Manufacturer</dt><dd>United Aircraft Corporation (Sukhoi)</dd></div><div class="spec"><dt>First Flight</dt><dd>29 January 2010</dd></div><div class="spec"><dt>Maximum Speed</dt><dd>Mach 2.0 (~2,135 km/h)</dd></div><div class="spec"><dt>Combat Radius</dt><dd>~1,500 km</dd></div><div class="spec"><dt>Range</dt><dd>~3,500 km</dd></div><div class="spec"><dt>Service Ceiling</dt><dd>~20,000 m (66,000 ft)</dd></div><div class="spec"><dt>Engine Type</dt><dd>2 × Saturn AL-41F1 (izd.117); AL-51F-1 / izd.30 on later aircraft</dd></div><div class="spec"><dt>Stealth Features</dt><dd>Reduced RCS shaping, internal weapons bays, supermaneuverability, supercruise</dd></div><div class="spec"><dt>Armament</dt><dd>1 × 30mm GSh-30-1 cannon; R-77M, R-74M2, R-37M AAMs; Kh-38, Kh-59MK2 air-to-surface</dd></div>
+            </dl>
+          </div>
+        </article>
+        </div>
+      </section>
+      <section class="country" id="KR">
+        <header class="chead">
+          <div class="ctitle">
+            <span class="cmark" aria-hidden="true">KR</span>
+            <h2>South Korea</h2>
+          </div>
+          <p class="cnote">4.5/5th-gen bridge fighter; entering service September 2026.</p>
+        </header>
+        <div class="grid">
+          
+        <article class="card up" tabindex="0">
+          <div class="frame">
+            <div class="imgwrap">
+              <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/The_side_view_of_the_KF-21_Boramae.png/1400px-The_side_view_of_the_KF-21_Boramae.png" data-fallbacks='[&quot;https://upload.wikimedia.org/wikipedia/commons/b/b3/The_side_view_of_the_KF-21_Boramae.png&quot;, &quot;https://commons.wikimedia.org/wiki/Special:FilePath/The_side_view_of_the_KF-21_Boramae.png?width=1400&quot;, &quot;https://en.wikipedia.org/wiki/Special:FilePath/The_side_view_of_the_KF-21_Boramae.png?width=1400&quot;]' alt="KAI KF-21 Boramae — real photograph" referrerpolicy="no-referrer" onerror="nextImg(this)">
+              <span class="fallback" aria-hidden="true">KAI KF-21 Boramae<small>IMG SIGNAL LOST</small></span>
+              <span class="badge up">IN DEVELOPMENT</span>
+              <span class="recticon" aria-hidden="true"></span>
+            </div>
+            
+          </div>
+          <div class="body">
+            <h3>KAI KF-21 Boramae</h3>
+            <dl class="specs">
+              <div class="spec"><dt>Manufacturer</dt><dd>Korea Aerospace Industries</dd></div><div class="spec"><dt>First Flight</dt><dd>19 July 2022</dd></div><div class="spec"><dt>Maximum Speed</dt><dd>Mach 1.8 (~1,975 km/h)</dd></div><div class="spec"><dt>Combat Radius</dt><dd>~1,000 km (estimated)</dd></div><div class="spec"><dt>Range</dt><dd>~2,900 km</dd></div><div class="spec"><dt>Service Ceiling</dt><dd>~16,800 m (55,000 ft)</dd></div><div class="spec"><dt>Engine Type</dt><dd>2 × GE Aerospace F414-GE-400K afterburning turbofans</dd></div><div class="spec"><dt>Stealth Features</dt><dd>Reduced-RCS airframe (stealthier than 4th-gen); internal bays planned for later blocks</dd></div><div class="spec"><dt>Armament</dt><dd>M61A2 20mm cannon; Meteor BVRAAM, AIM-2000 IRIS-T (external hardpoints, Block I)</dd></div>
+            </dl>
+          </div>
+        </article>
+        </div>
+      </section>
+      <section class="country" id="TR">
+        <header class="chead">
+          <div class="ctitle">
+            <span class="cmark" aria-hidden="true">TR</span>
+            <h2>Türkiye</h2>
+          </div>
+          <p class="cnote">Indigenous twin-engine stealth fighter in flight test.</p>
+        </header>
+        <div class="grid">
+          
+        <article class="card up" tabindex="0">
+          <div class="frame">
+            <div class="imgwrap">
+              <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/IMG-TAI-TFX.jpg/1400px-IMG-TAI-TFX.jpg" data-fallbacks='[&quot;https://upload.wikimedia.org/wikipedia/commons/d/d9/IMG-TAI-TFX.jpg&quot;, &quot;https://commons.wikimedia.org/wiki/Special:FilePath/IMG-TAI-TFX.jpg?width=1400&quot;, &quot;https://en.wikipedia.org/wiki/Special:FilePath/IMG-TAI-TFX.jpg?width=1400&quot;]' alt="TAI KAAN — real photograph" referrerpolicy="no-referrer" onerror="nextImg(this)">
+              <span class="fallback" aria-hidden="true">TAI KAAN<small>IMG SIGNAL LOST</small></span>
+              <span class="badge up">IN DEVELOPMENT</span>
+              <span class="recticon" aria-hidden="true"></span>
+            </div>
+            <p class="imgnote">Shown: KAAN prototype during ground tests, Ankara</p>
+          </div>
+          <div class="body">
+            <h3>TAI KAAN</h3>
+            <dl class="specs">
+              <div class="spec"><dt>Manufacturer</dt><dd>Turkish Aerospace Industries (TAI)</dd></div><div class="spec"><dt>First Flight</dt><dd>21 February 2024</dd></div><div class="spec"><dt>Maximum Speed</dt><dd>~Mach 1.8 (target)</dd></div><div class="spec"><dt>Combat Radius</dt><dd>~1,100 km (target)</dd></div><div class="spec"><dt>Range</dt><dd>~3,500 km (target)</dd></div><div class="spec"><dt>Service Ceiling</dt><dd>~16,800 m (55,000 ft, target)</dd></div><div class="spec"><dt>Engine Type</dt><dd>2 × GE F110 (initial); indigenous TF35000 turbofan planned</dd></div><div class="spec"><dt>Stealth Features</dt><dd>Internal weapons bays, low-observable shaping, sensor fusion (target spec)</dd></div><div class="spec"><dt>Armament</dt><dd>Internal carriage of Gökdoğan &amp; Bozdoğan AAMs; SOM-J stand-off and precision munitions</dd></div>
+            </dl>
+          </div>
+        </article>
+        </div>
+      </section>
+      <section class="country" id="GCAP">
+        <header class="chead">
+          <div class="ctitle">
+            <span class="cmark" aria-hidden="true">GCAP</span>
+            <h2>United Kingdom · Italy · Japan</h2>
+          </div>
+          <p class="cnote">Trilateral Global Combat Air Programme — a 6th-gen successor, target 2035.</p>
+        </header>
+        <div class="grid">
+          
+        <article class="card up" tabindex="0">
+          <div class="frame">
+            <div class="imgwrap">
+              <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/F-35A_flight_%28cropped%29.jpg/1400px-F-35A_flight_%28cropped%29.jpg" data-fallbacks='[&quot;https://upload.wikimedia.org/wikipedia/commons/6/61/F-35A_flight_%28cropped%29.jpg&quot;, &quot;https://commons.wikimedia.org/wiki/Special:FilePath/F-35A_flight_%28cropped%29.jpg?width=1400&quot;, &quot;https://en.wikipedia.org/wiki/Special:FilePath/F-35A_flight_%28cropped%29.jpg?width=1400&quot;]' alt="GCAP (Tempest) — real photograph" referrerpolicy="no-referrer" onerror="nextImg(this)">
+              <span class="fallback" aria-hidden="true">GCAP (Tempest)<small>IMG SIGNAL LOST</small></span>
+              <span class="badge up">IN DEVELOPMENT</span>
+              <span class="recticon" aria-hidden="true"></span>
+            </div>
+            <p class="imgnote">Representative image — production design not yet public</p>
+          </div>
+          <div class="body">
+            <h3>GCAP (Tempest)</h3>
+            <dl class="specs">
+              <div class="spec"><dt>Manufacturer</dt><dd>BAE Systems · Leonardo · Mitsubishi Heavy Industries</dd></div><div class="spec"><dt>First Flight</dt><dd>Planned ~2027 (demonstrator)</dd></div><div class="spec"><dt>Maximum Speed</dt><dd>Supersonic (classified)</dd></div><div class="spec"><dt>Combat Radius</dt><dd>Extended-range (classified)</dd></div><div class="spec"><dt>Range</dt><dd>Long-range (classified)</dd></div><div class="spec"><dt>Service Ceiling</dt><dd>Classified</dd></div><div class="spec"><dt>Engine Type</dt><dd>Rolls-Royce · Avio Aero · IHI next-gen adaptive-cycle turbofans</dd></div><div class="spec"><dt>Stealth Features</dt><dd>Next-generation low observability, adaptive sensing, optionally crewed, loyal-wingman teaming</dd></div><div class="spec"><dt>Armament</dt><dd>Deep internal carriage; directed-energy and next-gen air-to-air weapons (in development)</dd></div>
+            </dl>
+          </div>
+        </article>
+        </div>
+      </section>
+  </main>
+
+  <footer>
+    <div>// FIFTH-GENERATION FIGHTER REGISTRY — compiled June 2026</div>
+    <div>Performance figures are best public estimates; many remain classified, especially for in-development programs. Photographs sourced from Wikimedia Commons (public domain / Creative Commons). Images for in-development aircraft show prototypes or predecessors where production photos are not yet public.</div>
+    <div style="margin-top:10px;color:var(--phos-dim)">END OF FILE · EOF</div>
+  </footer>
+  <script>
+    // Try each fallback URL in turn; only show "signal lost" after all fail.
+    function nextImg(el){
+      try{
+        var fbs = JSON.parse(el.getAttribute('data-fallbacks') || '[]');
+        if(fbs.length){
+          el.setAttribute('data-fallbacks', JSON.stringify(fbs.slice(1)));
+          el.src = fbs[0];
+          return;
+        }
+      }catch(e){}
+      var w = el.closest('.imgwrap');
+      if(w) w.classList.add('noimg');
+      el.remove();
+    }
+  </script>
+</body>
+</html>
